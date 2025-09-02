@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rastreamento de Emissões de CO₂</title>
+    <!-- Inclui a biblioteca Tailwind CSS para estilização -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #e8f5e9; /* Fundo verde claro */
+        }
+        /* Estilos para as abas */
+        .tab {
+            cursor: pointer;
+            @apply px-6 py-3 font-semibold text-center transition-colors duration-300;
+        }
+        .tab-active {
+            @apply text-white bg-emerald-600 rounded-lg shadow-md;
+        }
+        .tab-inactive {
+            @apply text-emerald-800 hover:bg-emerald-100 rounded-lg;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+
+    <!-- Cabeçalho Principal -->
+    <header class="bg-emerald-700 text-white shadow-lg py-6 px-4 md:px-8">
+        <div class="container mx-auto flex flex-col md:flex-row items-center justify-between">
+            <h1 class="text-3xl md:text-4xl font-bold mb-2 md:mb-0">
+                Rastreamento Inteligente de Emissões de CO₂
+            </h1>
+            <p class="text-green-300 text-lg md:text-xl font-light">
+                Otimizando o transporte para um futuro mais verde
+            </p>
+        </div>
+    </header>
+
+    <!-- Navegação por Abas -->
+    <nav class="bg-white shadow-lg py-3 sticky top-0 z-50">
+        <div class="container mx-auto flex justify-center space-x-2 md:space-x-4">
+            <span id="tab-dashboard" class="tab tab-active">
+                Dashboard
+            </span>
+            <span id="tab-device" class="tab tab-inactive">
+                Dispositivo
+            </span>
+            <span id="tab-about" class="tab tab-inactive">
+                Sobre
+            </span>
+        </div>
+    </nav>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-grow container mx-auto p-4 md:p-8">
+
+        <!-- Seção do Dashboard (inicialmente visível) -->
+        <section id="dashboard" class="bg-white rounded-xl shadow-lg p-6 md:p-8 mb-8">
+            <h2 class="text-2xl md:text-3xl font-semibold text-emerald-800 mb-4 border-b-2 border-emerald-500 pb-2">
+                Painel do Fornecedor
+            </h2>
+            <p class="text-gray-600 mb-6">
+                Bem-vindo ao painel. Por favor, insira suas informações de sustentabilidade para contribuir com a nossa cadeia de suprimentos mais verde.
+            </p>
+            
+            <form id="supplierForm" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="md:col-span-2">
+                    <label for="supplierName" class="block text-gray-700 font-medium mb-1">Nome do Fornecedor</label>
+                    <input type="text" id="supplierName" name="supplierName" required class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label for="co2Emissions" class="block text-gray-700 font-medium mb-1">Emissões de CO₂ (toneladas)</label>
+                    <input type="number" id="co2Emissions" name="co2Emissions" step="0.01" required class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label for="date" class="block text-gray-700 font-medium mb-1">Data de Referência</label>
+                    <input type="date" id="date" name="date" required class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-emerald-500">
+                </div>
+                <div class="md:col-span-2">
+                    <label for="sustainabilityInfo" class="block text-gray-700 font-medium mb-1">Detalhes de Sustentabilidade</label>
+                    <textarea id="sustainabilityInfo" name="sustainabilityInfo" rows="4" required class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-emerald-500"></textarea>
+                </div>
+                <div class="md:col-span-2 flex justify-center">
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-6 rounded-lg shadow-lg transition-colors duration-300">
+                        Enviar Dados
+                    </button>
+                </div>
+            </form>
+
+            <!-- Área para exibir mensagens (substitui 'alert') -->
+            <div id="messageBox" class="mt-6 p-4 text-center text-sm font-medium rounded-lg" style="display: none;"></div>
+        </section>
+
+        <!-- Seção de Representação do Dispositivo (inicialmente oculta) -->
+        <section id="device" class="bg-white rounded-xl shadow-lg p-6 md:p-8 mb-8 hidden">
+            <h2 class="text-2xl md:text-3xl font-semibold text-emerald-800 mb-4 border-b-2 border-emerald-500 pb-2">
+                Representação do Dispositivo ESP32
+            </h2>
+            <p class="text-gray-600 mb-6">
+                Monitoramento em tempo real das emissões e das condições do veículo.
+            </p>
+            <div class="flex flex-col md:flex-row items-center justify-center space-y-8 md:space-y-0 md:space-x-12 p-8 bg-gray-900 rounded-2xl shadow-inner">
+                
+                <!-- Módulo ESP32 -->
+                <div class="flex-shrink-0 flex flex-col items-center">
+                    <div class="w-48 h-32 bg-gray-700 rounded-lg shadow-xl border-4 border-gray-600 p-2 flex flex-col items-center justify-center">
+                        <span class="text-yellow-400 text-lg font-bold">ESP32</span>
+                        <div class="w-16 h-1 bg-gray-500 my-2 rounded"></div>
+                        <p class="text-white text-xs font-mono">Status: <span id="device-status">Online</span></p>
+                    </div>
+                    <span class="mt-4 text-emerald-300 text-center font-bold">Módulo Principal</span>
+                </div>
+
+                <!-- Setas de Conexão -->
+                <div class="flex flex-col md:flex-row items-center md:space-x-4 space-y-4 md:space-y-0">
+                    <div class="flex flex-row md:flex-col items-center">
+                        <svg class="w-12 h-12 text-emerald-400 rotate-90 md:rotate-0" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 21l-10-10h7v-10h6v10h7l-10 10z"/>
+                        </svg>
+                        <p class="text-emerald-300 text-xs md:text-sm text-center md:mt-2">Dados</p>
+                    </div>
+                    <div class="flex flex-row md:flex-col items-center">
+                        <svg class="w-12 h-12 text-emerald-400 -rotate-90 md:rotate-0" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 21l-10-10h7v-10h6v10h7l-10 10z"/>
+                        </svg>
+                        <p class="text-emerald-300 text-xs md:text-sm text-center md:mt-2">Controle</p>
+                    </div>
+                </div>
+
+                <!-- Módulos de Sensores -->
+                <div class="flex flex-col space-y-6 md:space-y-8">
+                    <div class="bg-gray-800 text-gray-200 p-4 rounded-lg shadow-md border border-gray-700">
+                        <h4 class="text-sm font-semibold mb-1 text-emerald-400">Sensor de CO₂</h4>
+                        <p class="text-lg font-mono"><span id="co2-value">0</span> ppm</p>
+                    </div>
+                    <div class="bg-gray-800 text-gray-200 p-4 rounded-lg shadow-md border border-gray-700">
+                        <h4 class="text-sm font-semibold mb-1 text-emerald-400">GPS</h4>
+                        <p class="text-lg font-mono"><span id="gps-lat">0</span>° <span id="gps-lon">0</span>°</p>
+                    </div>
+                    <div class="bg-gray-800 text-gray-200 p-4 rounded-lg shadow-md border border-gray-700">
+                        <h4 class="text-sm font-semibold mb-1 text-emerald-400">Temperatura</h4>
+                        <p class="text-lg font-mono"><span id="temp-value">0</span>°C</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção Sobre o Sistema (inicialmente oculta) -->
+        <section id="about" class="bg-white rounded-xl shadow-lg p-6 md:p-8 hidden">
+            <h2 class="text-2xl md:text-3xl font-semibold text-emerald-800 mb-4 border-b-2 border-emerald-500 pb-2">
+                Como Funciona
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+                <div class="flex flex-col items-center">
+                    <span class="text-4xl mb-2">🚚</span>
+                    <p class="text-lg font-medium">Coleta de Dados em Tempo Real</p>
+                    <p class="text-sm text-gray-600">Sensores e módulos GPS conectados a um ESP32 rastreiam o veículo.</p>
+                </div>
+                <div class="flex flex-col items-center">
+                    <span class="text-4xl mb-2">🗺️</span>
+                    <p class="text-lg font-medium">Otimização de Rotas</p>
+                    <p class="text-sm text-gray-600">Algoritmos integrados ao Google Maps sugerem o trajeto mais eficiente.</p>
+                </div>
+                <div class="flex flex-col items-center">
+                    <span class="text-4xl mb-2">🛠️</span>
+                    <p class="text-lg font-medium">Manutenção Preventiva</p>
+                    <p class="text-sm text-gray-600">O sistema notifica o motorista sobre níveis elevados de CO₂.</p>
+                </div>
+                <div class="flex flex-col items-center">
+                    <span class="text-4xl mb-2">🤝</span>
+                    <p class="text-lg font-medium">Plataforma para Fornecedores</p>
+                    <p class="text-sm text-gray-600">Permite rastrear emissões em toda a cadeia de suprimentos.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="bg-emerald-900 text-white text-center py-4 px-4 mt-8">
+        <p>&copy; 2024 Rastreamento de Emissões. Todos os direitos reservados.</p>
+    </footer>
+
+    <script>
+        // Função para alternar entre as abas
+        function showTab(tabId) {
+            // Esconde todas as seções de conteúdo
+            document.querySelectorAll('main section').forEach(section => {
+                section.style.display = 'none';
+            });
+            // Remove o estilo 'ativo' de todas as abas
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('tab-active');
+                tab.classList.add('tab-inactive');
+            });
+
+            // Mostra a seção de conteúdo da aba clicada
+            document.getElementById(tabId).style.display = 'block';
+            // Adiciona o estilo 'ativo' à aba clicada
+            document.getElementById('tab-' + tabId).classList.add('tab-active');
+            document.getElementById('tab-' + tabId).classList.remove('tab-inactive');
+        }
+
+        // Adiciona event listeners para os cliques nas abas
+        document.getElementById('tab-dashboard').addEventListener('click', () => showTab('dashboard'));
+        document.getElementById('tab-device').addEventListener('click', () => showTab('device'));
+        document.getElementById('tab-about').addEventListener('click', () => showTab('about'));
+
+        // Simulação de dados em tempo real para a seção do Dispositivo
+        function updateDeviceData() {
+            const co2Value = (Math.random() * 500).toFixed(2);
+            const latValue = (Math.random() * 90).toFixed(6);
+            const lonValue = (Math.random() * 180).toFixed(6);
+            const tempValue = (20 + Math.random() * 15).toFixed(1);
+
+            document.getElementById('co2-value').textContent = co2Value;
+            document.getElementById('gps-lat').textContent = latValue;
+            document.getElementById('gps-lon').textContent = lonValue;
+            document.getElementById('temp-value').textContent = tempValue;
+        }
+
+        // Atualiza os dados a cada 3 segundos
+        setInterval(updateDeviceData, 3000);
+
+        // Lógica de submissão do formulário do dashboard
+        document.getElementById('supplierForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const messageBox = document.getElementById('messageBox');
+            messageBox.style.display = 'block';
+            messageBox.textContent = 'Enviando dados...';
+            messageBox.className = 'mt-6 p-4 text-center text-sm font-medium rounded-lg bg-blue-100 text-blue-800';
+
+            setTimeout(() => {
+                const formData = {
+                    supplierName: document.getElementById('supplierName').value,
+                    co2Emissions: document.getElementById('co2Emissions').value,
+                    date: document.getElementById('date').value,
+                    sustainabilityInfo: document.getElementById('sustainabilityInfo').value
+                };
+                console.log('Dados do formulário:', formData);
+                messageBox.textContent = 'Dados enviados com sucesso! Agradecemos sua colaboração.';
+                messageBox.className = 'mt-6 p-4 text-center text-sm font-medium rounded-lg bg-green-100 text-green-800';
+                document.getElementById('supplierForm').reset();
+            }, 1500);
+        });
+    </script>
+</body>
+</html>
